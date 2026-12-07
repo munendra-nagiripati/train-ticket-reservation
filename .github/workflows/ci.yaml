@@ -22,7 +22,7 @@ jobs:
          - name: package with maven
            run: mvn package 
          - name: verify war file
-           run: ls -lh target/ 
+           run: ls -lh target/
 
             
        
