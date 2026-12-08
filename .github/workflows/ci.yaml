@@ -24,10 +24,13 @@ jobs:
            run: mvn package 
          - name: verify war file
            run: ls -lh target 
-             curl -v -u ${{secrets.TOMCAT_USER}}:${{secrets.TOMCAT_PASSWORD}} \
+           #deploy to tomcat
+            -name: deploy war to tomcat
+           run: |
+            curl -v -u ${{secrets.TOMCAT_USER}}:${{secrets.TOMCAT_PASSWORD}} \
              -T target/TrainBook 1.0.0-SNAPSHOT \
              "http://${{secrets.TOMCAT_HOST}}:8080/manager/text/deploy?path=muni9999-trainbook&update=true" 
-           
 
-            
-       
+
+             
+     
