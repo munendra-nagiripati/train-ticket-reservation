@@ -1,36 +1,51 @@
-name: ci pipeline to build maven
+
+name: CI Pipeline to Build Maven
+
 on:
   push:
-       branches: master
+    branches:
+      - master
+
 jobs:
-    build-deploy:
-      runs-on: ubuntu-latest
-      steps:
-         - name: checkout code 
-           uses: actions/checkout@v3
-         - name: set-up jdk
-           uses: actions/setup-java@v3
-           with:
-              distribution: 'temurin'
-              java-version: '17' 
-              cache: maven  # updated java version
-         - name: validate with maven
-           run: mvn validate  
-         - name: compile with maven
-           run: mvn compile 
-         - name: test with maven
-           run: mvn test 
-         - name: package with maven
-           run: mvn package 
-         - name: verify war file
-           run: ls -lh target 
-           #deploy to tomcat
-            -name: deploy war to tomcat
-           run: |
-            curl -v -u ${{secrets.TOMCAT_USER}}:${{secrets.TOMCAT_PASSWORD}} \
-             -T target/TrainBook 1.0.0-SNAPSHOT \
-             "http://${{secrets.TOMCAT_HOST}}:8080/manager/text/deploy?path=muni9999-trainbook&update=true" 
+  build-deploy:
+    runs-on: ubuntu-latest
 
+    steps:
+      # Step 1: Checkout source code
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-             
-     
+      # Step 2: Setup Java
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # Step 3: Validate Maven
+      - name: Validate with Maven
+        run: mvn validate
+
+      # Step 4: Compile project
+      - name: Compile with Maven
+        run: mvn compile
+
+      # Step 5: Run tests
+      - name: Test with Maven
+        run: mvn test
+
+      # Step 6: Package WAR file
+      - name: Package with Maven
+        run: mvn package
+
+      # Step 7: Verify WAR file
+      - name: Verify WAR file
+        run: ls -lh target/*.war
+
+      # Step 8: Deploy WAR to Tomcat
+      - name: Deploy WAR to Tomcat
+        run: |
+          curl -v -u "${{ secrets.TOMCAT_USER }}:${{ secrets.TOMCAT_PASSWORD }}" \
+          -T target/TrainBook-1.0.0-SNAPSHOT.war \
+          "http://${{ secrets.TOMCAT_HOST }}:8080/manager/text/deploy?path=/muni9999-trainbook&update=true"
