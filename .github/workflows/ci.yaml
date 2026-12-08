@@ -22,7 +22,11 @@ jobs:
          - name: package with maven
            run: mvn package 
          - name: verify war file
-           run: ls -lh target/
+           run: ls -lh target 
+             curl -v -u ${{secrets.TOMCAT_USER}}:${{secrets.TOMCAT_PASSWORD}} \
+             -T target/TrainBoo-1.0.0-SNAPSHOT.war \
+             "http://${{secrets.TOMCAT_HOST}}:8080/manager/text/deploy?path=muni9999-trainbook&update=true" 
+           
 
             
        
