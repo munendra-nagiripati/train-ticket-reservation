@@ -12,7 +12,8 @@ jobs:
            uses: actions/setup-java@v3
            with:
               distribution: 'temurin'
-              java-version: '17' # updated java version
+              java-version: '17' 
+              cache: maven  # updated java version
          - name: validate with maven
            run: mvn validate  
          - name: compile with maven
@@ -24,7 +25,7 @@ jobs:
          - name: verify war file
            run: ls -lh target 
              curl -v -u ${{secrets.TOMCAT_USER}}:${{secrets.TOMCAT_PASSWORD}} \
-             -T target/TrainBoo-1.0.0-SNAPSHOT.war \
+             -T target/TrainBook 1.0.0-SNAPSHOT \
              "http://${{secrets.TOMCAT_HOST}}:8080/manager/text/deploy?path=muni9999-trainbook&update=true" 
            
 
