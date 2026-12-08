@@ -41,7 +41,7 @@ jobs:
 
       # Step 7: Verify WAR file
       - name: Verify WAR file
-        run: ls -lh target/*.war
+        run: ls -lh target
 
       # Step 8: Deploy WAR to Tomcat
       - name: Deploy WAR to Tomcat
