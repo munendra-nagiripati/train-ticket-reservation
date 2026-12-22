@@ -1,3 +1,4 @@
+
 name: CI/CD Pipeline with Tomcat
 
 on:
@@ -8,6 +9,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    # Connect to GitHub Environment
+    environment: pre
 
     steps:
 
@@ -43,17 +47,49 @@ jobs:
       - name: Verify WAR
         run: |
           ls -lh target/*.war
-          test -f target/*.war
+          WAR_FILE=$(find target -maxdepth 1 -name "*.war" ! -name "original-*" | head -n 1)
 
+          if [ -z "$WAR_FILE" ]; then
+            echo "WAR file not found"
+            exit 1
+          fi
 
-      # Deploy WAR to Tomcat using Manager API
+          echo "WAR file found: $WAR_FILE"
+
+      # 8. Deploy WAR to Tomcat
       - name: Deploy to Tomcat
         env:
-          TOMCAT_URL: ${{ secrets.TOMCAT_HOST_PRE }}
+          TOMCAT_HOST: ${{ secrets.TOMCAT_HOST_PRE }}
           TOMCAT_USERNAME: ${{ secrets.TOMCAT_USER }}
           TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
+
         run: |
-          curl --fail --show-error \
+          set -e
+
+          WAR_FILE=$(find target -maxdepth 1 -name "*.war" ! -name "original-*" | head -n 1)
+
+          if [ -z "$WAR_FILE" ]; then
+            echo "WAR file not found"
+            exit 1
+          fi
+
+          if [ -z "$TOMCAT_HOST" ]; then
+            echo "Tomcat host secret is missing"
+            exit 1
+          fi
+
+          TOMCAT_HOST="${TOMCAT_HOST#http://}"
+          TOMCAT_HOST="${TOMCAT_HOST#https://}"
+          TOMCAT_HOST="${TOMCAT_HOST%%/*}"
+          TOMCAT_HOST="${TOMCAT_HOST%:8080}"
+
+          TOMCAT_URL="http://${TOMCAT_HOST}:8080"
+
+          echo "Deploying WAR to Tomcat..."
+
+          curl --globoff --fail --show-error \
             --user "${TOMCAT_USERNAME}:${TOMCAT_PASSWORD}" \
-            --upload-file target/*.war \
+            --upload-file "$WAR_FILE" \
             "${TOMCAT_URL}/manager/text/deploy?path=/myapp&update=true"
+
+          echo "Deployment successful!"
