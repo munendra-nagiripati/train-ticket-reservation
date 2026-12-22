@@ -10,7 +10,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    # Connect GitHub Dev Environment
+    # Connect Dev Environment
     environment: dev
 
     steps:
@@ -55,7 +55,7 @@ jobs:
             exit 1
           fi
 
-          echo "WAR file found: $WAR_FILE"
+          echo "WAR file found successfully"
 
       # 8. Deploy WAR to Tomcat
       - name: Deploy to Tomcat
@@ -67,15 +67,11 @@ jobs:
         run: |
           set -e
 
-          WAR_FILE=$(find target -maxdepth 1 -name "*.war" ! -name "original-*" | head -n 1)
+          echo "Checking Tomcat configuration..."
 
-          if [ -z "$WAR_FILE" ]; then
-            echo "ERROR: WAR file not found"
-            exit 1
-          fi
-
+          # Validate secrets
           if [ -z "$TOMCAT_HOST" ]; then
-            echo "ERROR: Tomcat host secret is missing"
+            echo "ERROR: Host secret is missing"
             exit 1
           fi
 
@@ -84,17 +80,35 @@ jobs:
             exit 1
           fi
 
-          # Normalize Tomcat host
+          # Clean host value
+          TOMCAT_HOST=$(printf '%s' "$TOMCAT_HOST" | tr -d '\r\n')
+          TOMCAT_HOST=$(echo "$TOMCAT_HOST" | xargs)
+
+          # Remove protocol
           TOMCAT_HOST="${TOMCAT_HOST#http://}"
           TOMCAT_HOST="${TOMCAT_HOST#https://}"
+
+          # Remove path and port
           TOMCAT_HOST="${TOMCAT_HOST%%/*}"
           TOMCAT_HOST="${TOMCAT_HOST%:8080}"
 
-          # Construct Tomcat URL
+          # Construct deployment URL
           TOMCAT_URL="http://${TOMCAT_HOST}:8080"
 
+          echo "Tomcat URL: $TOMCAT_URL"
+
+          # Find WAR file
+          WAR_FILE=$(find target -maxdepth 1 -name "*.war" ! -name "original-*" | head -n 1)
+
+          if [ -z "$WAR_FILE" ]; then
+            echo "ERROR: WAR file not found"
+            exit 1
+          fi
+
+          echo "WAR file found: $WAR_FILE"
           echo "Starting Dev deployment..."
 
+          # Deploy to Tomcat
           curl --globoff --fail --show-error \
             --user "${TOMCAT_USERNAME}:${TOMCAT_PASSWORD}" \
             --upload-file "$WAR_FILE" \
