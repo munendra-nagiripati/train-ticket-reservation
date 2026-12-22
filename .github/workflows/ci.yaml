@@ -60,7 +60,7 @@ jobs:
       # 8. Deploy WAR to Tomcat
       - name: Deploy to Tomcat
         env:
-          TOMCAT_HOST: ${{ secrets.TOMCAT_HOST }}
+          TOMCAT_HOST: ${{ secrets.TOMCAT_HOST_DEV }}
           TOMCAT_USERNAME: ${{ secrets.TOMCAT_USER }}
           TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
 
